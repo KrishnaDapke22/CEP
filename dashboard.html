@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Student Budget Manager</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Budget App">
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js will be lazy loaded when needed -->
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-wallet"></i>
+                <h2>Budget Manager</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="add-expense.html" class="nav-link">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add Expense</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="expenses.html" class="nav-link">
+                        <i class="fas fa-list"></i>
+                        <span>All Expenses</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="reports.html" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="budget.html" class="nav-link">
+                        <i class="fas fa-piggy-bank"></i>
+                        <span>Budget</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="profile.html" class="nav-link">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <span class="welcome-text">Welcome, <span id="userName"></span>!</span>
+                    <div class="date-display" id="currentDate"></div>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Today's Spending</h3>
+                        <p class="stat-value" id="todaySpending">₹0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>This Week</h3>
+                        <p class="stat-value" id="weekSpending">₹0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>This Month</h3>
+                        <p class="stat-value" id="monthSpending">₹0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Remaining Budget</h3>
+                        <p class="stat-value" id="remainingBudget">₹0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <a href="add-expense.html" class="action-btn">
+                        <i class="fas fa-plus"></i>
+                        <span>Add Expense</span>
+                    </a>
+                    <a href="budget.html" class="action-btn">
+                        <i class="fas fa-edit"></i>
+                        <span>Set Budget</span>
+                    </a>
+                    <a href="reports.html" class="action-btn">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>View Reports</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Chart Section -->
+            <div class="quick-chart-section">
+                <div class="chart-container">
+                    <h2>Monthly Spending Trend</h2>
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Expenses & Chart Tabs -->
+            <div class="recent-expenses">
+                <div class="section-tabs">
+                    <button class="tab-btn active" onclick="dashboardManager.switchTab('recent')" id="recentTab">
+                        <i class="fas fa-list"></i> Recent Expenses
+                    </button>
+                    <button class="tab-btn" onclick="dashboardManager.switchTab('chart')" id="chartTab">
+                        <i class="fas fa-chart-line"></i> Detailed Analytics
+                    </button>
+                </div>
+                
+                <!-- Recent Expenses Content -->
+                <div class="tab-content active" id="recentTabContent">
+                    <div class="expenses-list" id="recentExpensesList">
+                        <!-- Recent expenses will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Detailed Chart Content -->
+                <div class="tab-content" id="chartTabContent">
+                    <div class="chart-container-inline">
+                        <canvas id="detailedChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/particles.js"></script>
+    <script src="js/security.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/dark-mode.js"></script>
+    <script src="js/budget-alerts.js"></script>
+    <script src="js/spending-runway.js"></script>
+    <script src="js/daily-limit.js"></script>
+    <script src="js/pwa.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/expense.js"></script>
+    <script src="js/budget.js"></script>
+    <script src="js/gamification.js"></script>
+    <script src="js/demo-mode.js"></script>
+    <script src="js/gemini-ai.js"></script>
+    <script src="js/ai-assistant.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

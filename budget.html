@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Management - Student Budget Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-wallet"></i>
+                <h2>Budget Manager</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="add-expense.html" class="nav-link">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add Expense</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="expenses.html" class="nav-link">
+                        <i class="fas fa-list"></i>
+                        <span>All Expenses</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="reports.html" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a href="budget.html" class="nav-link">
+                        <i class="fas fa-piggy-bank"></i>
+                        <span>Budget</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="profile.html" class="nav-link">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Budget Management</h1>
+                <div class="header-actions">
+                    <span class="welcome-text">Welcome, <span id="userName"></span>!</span>
+                    <div class="date-display" id="currentDate"></div>
+                </div>
+            </header>
+
+            <!-- Budget Overview -->
+            <div class="budget-overview">
+                <div class="budget-card main-budget">
+                    <div class="budget-header">
+                        <h3>Monthly Budget</h3>
+                        <button class="btn-edit" onclick="editMainBudget()">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="budget-amount">
+                        <span class="budget-total" id="mainBudgetAmount">₹0</span>
+                        <span class="budget-spent" id="mainBudgetSpent">₹0 spent</span>
+                    </div>
+                    <div class="budget-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="mainBudgetProgress"></div>
+                        </div>
+                        <span class="progress-text" id="mainBudgetPercentage">0%</span>
+                    </div>
+                    <div class="budget-remaining">
+                        <span id="mainBudgetRemaining">₹0 remaining</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Budgets -->
+            <div class="category-budgets">
+                <div class="section-header">
+                    <h2>Category Budgets</h2>
+                    <button class="btn-primary" onclick="addCategoryBudget()">
+                        <i class="fas fa-plus"></i>
+                        Add Category Budget
+                    </button>
+                </div>
+                
+                <div id="categoryBudgetsList" class="budgets-grid">
+                    <!-- Category budgets will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Budget Insights -->
+            <div class="budget-insights">
+                <h2>Budget Insights</h2>
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Budget Health</h4>
+                            <p id="budgetHealth">Good</p>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-calendar-week"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Weekly Average</h4>
+                            <p id="weeklyAverage">₹0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Overspent Categories</h4>
+                            <p id="overspentCategories">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Savings Potential</h4>
+                            <p id="savingsPotential">₹0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Chart -->
+            <div class="budget-chart-section">
+                <h2>Budget vs Actual Spending</h2>
+                <canvas id="budgetChart"></canvas>
+            </div>
+
+            <!-- Budget Tips -->
+            <div class="budget-tips">
+                <h2>Budgeting Tips</h2>
+                <div id="budgetTipsList" class="tips-list">
+                    <!-- Tips will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Budget Modal -->
+    <div id="budgetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Set Monthly Budget</h3>
+                <button class="close-btn" onclick="closeBudgetModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="budgetForm">
+                <input type="hidden" id="budgetType" value="main">
+                <input type="hidden" id="budgetId">
+                
+                <div class="form-group">
+                    <label for="budgetAmount">Budget Amount (₹) *</label>
+                    <input type="number" id="budgetAmount" min="0" step="0.01" required>
+                </div>
+                
+                <div class="form-group" id="categoryGroup" style="display: none;">
+                    <label for="budgetCategory">Category *</label>
+                    <select id="budgetCategory">
+                        <option value="">Select Category</option>
+                        <option value="Food & Dining">Food & Dining</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Education">Education</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Personal Care">Personal Care</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="budgetMonth">Month *</label>
+                    <input type="month" id="budgetMonth" required>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeBudgetModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/particles.js"></script>
+    <script src="js/security.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/dark-mode.js"></script>
+    <script src="js/budget-alerts.js"></script>
+    <script src="js/pwa.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/expense.js"></script>
+    <script src="js/gemini-ai.js"></script>
+    <script src="js/ai-assistant.js"></script>
+    <script src="js/budget.js"></script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5a6fd8;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Assistant Test Page</h1>
+        <p>This page helps test the Gemini AI integration and debug any issues.</p>
+
+        <div class="test-section">
+            <h3>1. API Key Test</h3>
+            <button onclick="testApiKey()">Test API Key</button>
+            <div id="apiKeyResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Simple AI Test</h3>
+            <button onclick="testSimpleAI()">Test Simple AI Response</button>
+            <div id="simpleAIResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Financial Context Test</h3>
+            <button onclick="testFinancialAI()">Test with Financial Context</button>
+            <div id="financialAIResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Voice Recognition Test</h3>
+            <button onclick="testVoiceRecognition()">Test Voice Recognition</button>
+            <div id="voiceResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5. Console Logs</h3>
+            <p>Open your browser's Developer Tools (F12) and check the Console tab for detailed logs.</p>
+            <button onclick="clearConsole()">Clear Console</button>
+        </div>
+    </div>
+
+    <script src="js/gemini-ai.js"></script>
+    <script>
+        let geminiAI;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            geminiAI = new GeminiAI();
+            console.log('Gemini AI initialized:', geminiAI);
+        });
+
+        async function testApiKey() {
+            const resultDiv = document.getElementById('apiKeyResult');
+            resultDiv.textContent = 'Testing API key...';
+            
+            try {
+                if (geminiAI && geminiAI.isAvailable) {
+                    resultDiv.textContent = '✅ API Key is configured and available!';
+                    resultDiv.className = 'result success';
+                } else {
+                    resultDiv.textContent = '❌ API Key is not available. Check the configuration.';
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `❌ Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testSimpleAI() {
+            const resultDiv = document.getElementById('simpleAIResult');
+            resultDiv.textContent = 'Testing simple AI response...';
+            
+            try {
+                const response = await geminiAI.generateContent("Hello, can you help me with my budget?");
+                resultDiv.textContent = `✅ AI Response:\n\n${response}`;
+                resultDiv.className = 'result success';
+            } catch (error) {
+                resultDiv.textContent = `❌ Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testFinancialAI() {
+            const resultDiv = document.getElementById('financialAIResult');
+            resultDiv.textContent = 'Testing AI with financial context...';
+            
+            try {
+                // Create sample financial data
+                const sampleExpenses = [
+                    { amount: 50, category: 'Food & Dining', date: '2024-01-15' },
+                    { amount: 30, category: 'Transportation', date: '2024-01-15' },
+                    { amount: 200, category: 'Entertainment', date: '2024-01-14' }
+                ];
+                
+                const sampleBudgets = [
+                    { type: 'main', amount: 5000, month: '2024-01' }
+                ];
+                
+                const context = geminiAI.buildFullContext(sampleExpenses, sampleBudgets);
+                const response = await geminiAI.generateContent("Analyze my spending and give me advice", context);
+                
+                resultDiv.textContent = `✅ Financial AI Response:\n\n${response}`;
+                resultDiv.className = 'result success';
+            } catch (error) {
+                resultDiv.textContent = `❌ Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        function testVoiceRecognition() {
+            const resultDiv = document.getElementById('voiceResult');
+            
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                resultDiv.textContent = '✅ Voice recognition is supported in your browser!';
+                resultDiv.className = 'result success';
+            } else {
+                resultDiv.textContent = '❌ Voice recognition is not supported in your browser.';
+                resultDiv.className = 'result error';
+            }
+        }
+
+        function clearConsole() {
+            console.clear();
+            console.log('Console cleared. Ready for new tests.');
+        }
+
+        // Log all console messages to help with debugging
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            // You can also display logs on the page if needed
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            // You can also display errors on the page if needed
+        };
+    </script>
+</body>
+</html>

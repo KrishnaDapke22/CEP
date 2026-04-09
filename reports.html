@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Student Budget Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-wallet"></i>
+                <h2>Budget Manager</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="add-expense.html" class="nav-link">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add Expense</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="expenses.html" class="nav-link">
+                        <i class="fas fa-list"></i>
+                        <span>All Expenses</span>
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a href="reports.html" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="budget.html" class="nav-link">
+                        <i class="fas fa-piggy-bank"></i>
+                        <span>Budget</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="profile.html" class="nav-link">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Reports & Analytics</h1>
+                <div class="header-actions">
+                    <span class="welcome-text">Welcome, <span id="userName"></span>!</span>
+                    <div class="date-display" id="currentDate"></div>
+                </div>
+            </header>
+
+            <!-- Report Controls -->
+            <div class="report-controls">
+                <div class="control-group">
+                    <label for="reportPeriod">Report Period:</label>
+                    <select id="reportPeriod" onchange="updateReports()">
+                        <option value="week">This Week</option>
+                        <option value="month" selected>This Month</option>
+                        <option value="quarter">Last 3 Months</option>
+                        <option value="year">This Year</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+                
+                <div class="control-group" id="customDateRange" style="display: none;">
+                    <label for="customFrom">From:</label>
+                    <input type="date" id="customFrom" onchange="updateReports()">
+                    <label for="customTo">To:</label>
+                    <input type="date" id="customTo" onchange="updateReports()">
+                </div>
+                
+                <button class="btn-primary" onclick="exportReport()">
+                    <i class="fas fa-download"></i>
+                    Export Report
+                </button>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="report-summary">
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Total Spent</h3>
+                        <p id="totalSpent">₹0</p>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Average Daily</h3>
+                        <p id="averageDaily">₹0</p>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Top Category</h3>
+                        <p id="topCategory">-</p>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Most Expensive Day</h3>
+                        <p id="mostExpensiveDay">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3>Spending by Category</h3>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Daily Spending Trend</h3>
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Category Breakdown -->
+            <div class="category-breakdown">
+                <h3>Category Breakdown</h3>
+                <div id="categoryBreakdown" class="breakdown-list">
+                    <!-- Category breakdown will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Insights -->
+            <div class="insights-section">
+                <h3>Financial Insights</h3>
+                <div id="insightsList" class="insights-list">
+                    <!-- Insights will be generated here -->
+                </div>
+            </div>
+
+            <!-- Monthly Comparison -->
+            <div class="comparison-section">
+                <h3>Monthly Comparison</h3>
+                <div class="comparison-chart">
+                    <canvas id="monthlyComparisonChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/particles.js"></script>
+    <script src="js/security.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/dark-mode.js"></script>
+    <script src="js/pwa.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/expense.js"></script>
+    <script src="js/gemini-ai.js"></script>
+    <script src="js/ai-assistant.js"></script>
+    <script src="js/reports.js"></script>
+</body>
+</html>
